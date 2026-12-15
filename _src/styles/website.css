@@ -47,3 +47,9 @@ a.plugin-anchor i {
 .indent ~ p {
     padding-left: 40px;
 }
+
+@media (min-width: 1241px) {
+    .navigation.navigation-next {
+        clip-path: inset(0 2rem 0 0);
+    }
+}
