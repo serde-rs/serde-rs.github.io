@@ -71,17 +71,22 @@ impl Serialize for i32 {
 ```
 
 Serde provides such impls for all of Rust's [primitive types] so you are not
-responsible for implementing them yourself, but `serialize_i32` and similar
+responsible for implementing them yourself, but [`serialize_i32`] and similar
 methods may be useful if you have a type that needs to be represented as a
 primitive in its serialized form. For example you could [serialize a C-like enum
 as a primitive number].
 
+[`serialize_i32`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_i32
 [primitive types]: https://doc.rust-lang.org/book/primitive-types.html
 [serialize a C-like enum as a primitive number]: enum-number.md
 
 ## Serializing a sequence or map
 
-Compound types follow a three-step process of init, elements, end.
+Compound types follow a three-step process of init, elements, end. For sequences
+and maps, the first step is [`serialize_seq`] or [`serialize_map`].
+
+[`serialize_seq`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_seq
+[`serialize_map`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_map
 
 ```rust
 # use std::marker::PhantomData;
@@ -160,7 +165,7 @@ where
 
 ## Serializing a tuple
 
-The `serialize_tuple` method is a lot like `serialize_seq`. The distinction
+The [`serialize_tuple`] method is a lot like `serialize_seq`. The distinction
 Serde makes is that `serialize_tuple` is for sequences where the length does not
 need to be serialized because it will be known at deserialization time. The
 usual examples are Rust [tuples] and [arrays]. In non-self-describing formats a
@@ -169,6 +174,7 @@ deserialize a `Vec<T>` back out. But a `[T; 16]` can be serialized using
 `serialize_tuple` because the length will be known at deserialization time
 without looking at the serialized bytes.
 
+[`serialize_tuple`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_tuple
 [tuples]: https://doc.rust-lang.org/std/primitive.tuple.html
 [arrays]: https://doc.rust-lang.org/std/primitive.array.html
 
@@ -210,6 +216,15 @@ struct Instance;
 #
 # fn main() {}
 ```
+
+For examples of each of these methods, see [`serialize_struct`],
+[`serialize_tuple_struct`], [`serialize_newtype_struct`], and
+[`serialize_unit_struct`].
+
+[`serialize_struct`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_struct
+[`serialize_tuple_struct`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_tuple_struct
+[`serialize_newtype_struct`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_newtype_struct
+[`serialize_unit_struct`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_unit_struct
 
 Structs and maps may look similar in some formats, including JSON. The
 distinction Serde makes is that structs have keys that are compile-time constant
@@ -253,7 +268,15 @@ impl Serialize for Color {
 
 ## Serializing an enum
 
-Serializing enum variants is very similar to serializing structs.
+Serializing enum variants is very similar to serializing structs. The
+corresponding methods are [`serialize_struct_variant`],
+[`serialize_tuple_variant`], [`serialize_newtype_variant`], and
+[`serialize_unit_variant`].
+
+[`serialize_struct_variant`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_struct_variant
+[`serialize_tuple_variant`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_tuple_variant
+[`serialize_newtype_variant`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_newtype_variant
+[`serialize_unit_variant`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_unit_variant
 
 ```rust
 # #[allow(dead_code)]
@@ -284,7 +307,7 @@ enum E {
 
 There are two more special cases that are part of the Serializer trait.
 
-There is a method `serialize_bytes` which serializes a `&[u8]`. Some formats
+There is a method [`serialize_bytes`] which serializes a `&[u8]`. Some formats
 treat bytes like any other seq, but some formats are able to serialize bytes
 more compactly. Currently Serde does not use `serialize_bytes` in the
 `Serialize` impl for `&[u8]` or `Vec<u8>` but once [specialization] lands in
@@ -292,10 +315,14 @@ stable Rust we will begin using it. For now the [`serde_bytes`] crate can be
 used to enable efficient handling of `&[u8]` and `Vec<u8>` through
 `serialize_bytes`.
 
+[`serialize_bytes`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_bytes
 [specialization]: https://github.com/rust-lang/rust/issues/31844
 [`serde_bytes`]: https://docs.rs/serde_bytes
 
-Finally, `serialize_some` and `serialize_none` correspond to `Option::Some` and
-`Option::None`. Users tend to have different expectations around the `Option`
+Finally, [`serialize_some`] and [`serialize_none`] correspond to `Option::Some`
+and `Option::None`. Users tend to have different expectations around the `Option`
 enum compared to other enums. Serde JSON will serialize `Option::None` as `null`
 and `Option::Some` as just the contained value.
+
+[`serialize_some`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_some
+[`serialize_none`]: https://docs.rs/serde/1/serde/ser/trait.Serializer.html#tymethod.serialize_none
